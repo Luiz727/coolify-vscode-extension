@@ -139,7 +139,7 @@ export function escolherMain(doGithub, doAgente) {
 
 export function aguardando(commits = [], shaNoAr) {
   if (!shaNoAr) return { aguardam: null, mais_de: false };
-  const i = commits.findIndex((c) => c.sha === shaNoAr || (shaNoAr.length >= 7 && c.sha.startsWith(shaNoAr)));
+  const i = commits.findIndex((c) => c?.sha && (c.sha === shaNoAr || (shaNoAr.length >= 7 && c.sha.startsWith(shaNoAr))));
   if (i === -1) return { aguardam: commits.slice(), mais_de: true };
   return { aguardam: commits.slice(0, i), mais_de: false };
 }

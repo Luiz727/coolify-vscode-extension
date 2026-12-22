@@ -360,3 +360,7 @@ test('revisao: repositorio, branch e app fora de forma nao entram em URL', async
   assert.deepEqual(urls, []);
   assert.equal(r.producao.length, 2);
 });
+
+test('revisao 2: commit sem sha nao quebra o calculo de aguardam deploy', () => {
+  assert.deepEqual(aguardando([{ sha: null }, { sha: 'abc1234' }], 'abc1234').aguardam, [{ sha: null }]);
+});

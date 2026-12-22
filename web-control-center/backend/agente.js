@@ -506,5 +506,12 @@ export function criarRotasTela({ armazem, token, auditar = () => {}, extras = as
     res.json({ config });
   });
 
+  // Erro nas rotas da tela vira 500 sem stack (NODE_ENV nao e definido no container).
+  // eslint-disable-next-line no-unused-vars
+  r.use((error, _req, res, _next) => {
+    console.error('[control-center] erro na aba Computador', error?.message || error);
+    res.status(500).json({ message: 'Erro interno.' });
+  });
+
   return r;
 }
