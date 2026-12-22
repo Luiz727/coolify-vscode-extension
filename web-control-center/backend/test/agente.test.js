@@ -312,3 +312,51 @@ test('sem token do GitHub a producao usa so o agente e o Coolify', async () => {
   assert.equal(r.producao[0].fonte_main, 'agente');
   assert.deepEqual(r.producao[0].aguardam, []);
 });
+
+test('revisao: item fora do esquema sai da lista e data no futuro vale como agora', async () => {
+  assert.deepEqual(limparParte('planos', { itens: [1, null, 'x'] }), { itens: [] });
+  const ctx = await subir();
+  try {
+    const futuro = corpoParte(fixture('planos.json'), { gerado_em: '2999-01-01T00:00:00Z' });
+    assert.equal((await put(ctx, 'planos', futuro)).corpo.status, 'gravado');
+    assert.equal(ctx.armazem.lerPartes().planos.gerado_em, '2026-12-22T12:00:00.000Z');
+    ctx.avancar(60 * 1000);
+    const seguinte = corpoParte(fixture('planos.json'), { gerado_em: '2026-12-22T12:00:30Z' });
+    assert.equal((await put(ctx, 'planos', seguinte)).corpo.status, 'gravado', 'retrato seguinte nao fica congelado');
+  } finally {
+    await ctx.fechar();
+  }
+});
+
+test('revisao: token do agente igual ao WEB_ACCESS_TOKEN desliga o agente', () => {
+  assert.equal(carregarTokenAgente({ CONTROL_API_TOKEN_AGENTE: TOKEN, WEB_ACCESS_TOKEN: TOKEN }, silencioso), '');
+});
+
+test('revisao: quem nao tem o token nao gasta a cota do agente', async () => {
+  const ctx = await subir();
+  try {
+    for (let i = 0; i < 130; i += 1) await fetch(`${ctx.base}/api/agente/v1/pedidos`, { headers: comToken('x'.repeat(40)) });
+    assert.equal((await fetch(`${ctx.base}/api/agente/v1/pedidos`, { headers: comToken(TOKEN) })).status, 200);
+  } finally {
+    await ctx.fechar();
+  }
+});
+
+test('revisao: repositorio, branch e app fora de forma nao entram em URL', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'producao-'));
+  const armazem = criarArmazem({ dir });
+  armazem.gravarParte({ parte: 'mapa', eventId: 'ev-mapa-3', geradoEm: '2026-12-22T11:00:00Z', pedidoId: null,
+    dados: { sistemas: [
+      { sistema: 'A', pasta: 'a', repo_github: 'dono/../../user', branch_entrega: 'main', apps_coolify: ['../servers'] },
+      { sistema: 'B', pasta: 'b', repo_github: 'dono/b', branch_entrega: '../x', apps_coolify: [] },
+    ] } });
+  const urls = [];
+  const leitura = criarLeituraProducao({
+    token: 'gh', armazem, logger: silencioso,
+    fetchImpl: async (u) => { urls.push(u); throw new Error('nao deveria chamar'); },
+    coolify: { call: async (u) => { urls.push(u); return []; } },
+  });
+  const r = await leitura.ler();
+  assert.deepEqual(urls, []);
+  assert.equal(r.producao.length, 2);
+});

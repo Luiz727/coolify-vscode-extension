@@ -125,7 +125,10 @@ export function limparValor(esquema, valor) {
     case 'bool':
       return typeof valor === 'boolean' ? valor : null;
     case 'arr':
-      return Array.isArray(valor) ? valor.slice(0, esquema.max).map((v) => limparValor(esquema.item, v)) : [];
+      // Item fora do esquema sai da lista: a tela e a producao contam com objetos, nunca null.
+      return Array.isArray(valor)
+        ? valor.slice(0, esquema.max).map((v) => limparValor(esquema.item, v)).filter((v) => v !== null)
+        : [];
     case 'obj': {
       if (typeof valor !== 'object' || Array.isArray(valor)) return null;
       const saida = {};
@@ -305,6 +308,10 @@ export function carregarTokenAgente(env = process.env, logger = console) {
     logger.warn('[control-center] CONTROL_API_TOKEN_AGENTE com menos de 32 caracteres: rotas do agente desligadas.');
     return '';
   }
+  if (token && token === String(env.WEB_ACCESS_TOKEN || '').trim()) {
+    logger.warn('[control-center] CONTROL_API_TOKEN_AGENTE igual ao WEB_ACCESS_TOKEN: rotas do agente desligadas.');
+    return '';
+  }
   return token;
 }
 
@@ -349,8 +356,9 @@ const dataValida = (v) => typeof v === 'string' && v.length <= 40 && Number.isFi
 
 export function criarRotasAgente({ armazem, token, logger = console }) {
   const r = express.Router();
-  r.use(limitarTaxa());
+  // Autenticacao antes do limite: quem nao tem o token nao gasta a cota do agente.
   r.use(exigirAgente(token));
+  r.use(limitarTaxa());
   r.use(express.json({ limit: LIMITE_CORPO, inflate: true }));
 
   r.put('/partes/:parte', (req, res) => {
@@ -385,25 +393,31 @@ export function criarRotasAgente({ armazem, token, logger = console }) {
       return;
     }
     armazem.batida();
-    const geradoEm = new Date(Date.parse(corpo.gerado_em)).toISOString();
+    // Relogio do PC adiantado nao congela a parte: data no futuro vale como agora.
+    const geradoEm = armazem.iso(Math.min(Date.parse(corpo.gerado_em), Date.parse(armazem.iso())));
     res.json(armazem.gravarParte({ parte, eventId, geradoEm, pedidoId, dados }));
   });
 
-  r.get('/pedidos', async (req, res) => {
-    armazem.batida();
-    const espera = Math.max(0, Math.min(ESPERA_MAX_S, Number(req.query.espera) || 0));
-    let pedidos = armazem.retirarPendentes();
-    if (!pedidos.length && espera > 0) {
-      let fechado = false;
-      res.on('close', () => {
-        fechado = true;
-      });
-      await armazem.esperarPedido(espera * 1000);
-      if (fechado) return;
+  // Handler async no Express 4: erro sem catch derrubaria o processo (unhandled rejection).
+  r.get('/pedidos', async (req, res, next) => {
+    try {
       armazem.batida();
-      pedidos = armazem.retirarPendentes();
+      const espera = Math.max(0, Math.min(ESPERA_MAX_S, Number(req.query.espera) || 0));
+      let pedidos = armazem.retirarPendentes();
+      if (!pedidos.length && espera > 0) {
+        let fechado = false;
+        res.on('close', () => {
+          fechado = true;
+        });
+        await armazem.esperarPedido(espera * 1000);
+        if (fechado) return;
+        armazem.batida();
+        pedidos = armazem.retirarPendentes();
+      }
+      res.json({ pedidos, config: armazem.config() });
+    } catch (error) {
+      next(error);
     }
-    res.json({ pedidos, config: armazem.config() });
   });
 
   r.post('/pedidos/:id/resultado', (req, res) => {
@@ -444,13 +458,21 @@ export function criarRotasAgente({ armazem, token, logger = console }) {
 export function criarRotasTela({ armazem, token, auditar = () => {}, extras = async () => ({}) }) {
   const r = express.Router();
 
-  r.get('/estado', async (_req, res) => {
+  r.get('/estado', async (_req, res, next) => {
+    try {
+      res.json(await montarEstado());
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  async function montarEstado() {
     const partes = armazem.lerPartes();
     const extra = await extras().catch(() => ({}));
     // O que a leitura de producao ja juntou nao vai duas vezes: planos e git ficam so com a hora.
     if (extra.planos && partes.planos) partes.planos = { ...partes.planos, dados: null };
     if (extra.producao && partes.git) partes.git = { ...partes.git, dados: null };
-    res.json({
+    return {
       configurado: Boolean(token),
       agente: { visto_em: armazem.vistoEm(), online: armazem.online() },
       config: armazem.configCompleta(),
@@ -458,8 +480,8 @@ export function criarRotasTela({ armazem, token, auditar = () => {}, extras = as
       partes,
       ...extra,
       agora: armazem.iso(),
-    });
-  });
+    };
+  }
 
   r.post('/atualizar', (req, res) => {
     if (!token) {

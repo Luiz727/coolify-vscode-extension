@@ -92,7 +92,8 @@ function Plano({ plano }) {
   );
 }
 
-function VisaoPlanos({ planos }) {
+function VisaoPlanos({ planos: brutos }) {
+  const planos = useMemo(() => (Array.isArray(brutos) ? brutos.filter(Boolean) : []), [brutos]);
   const [sistema, setSistema] = useState('todos');
   const [situacao, setSituacao] = useState('abertos');
   const [busca, setBusca] = useState('');
@@ -123,8 +124,9 @@ function VisaoPlanos({ planos }) {
   );
 }
 
-function VisaoWorktrees({ repos }) {
-  if (!repos?.length) return <div className="pc-vazio">O agente ainda nao enviou as worktrees.</div>;
+function VisaoWorktrees({ repos: brutos }) {
+  const repos = (Array.isArray(brutos) ? brutos : []).filter(Boolean);
+  if (!repos.length) return <div className="pc-vazio">O agente ainda nao enviou as worktrees.</div>;
   return (
     <div className="pc-visao">
       {repos.map((r) => (
@@ -172,8 +174,9 @@ function VisaoWorktrees({ repos }) {
   );
 }
 
-function VisaoDeploy({ producao, github }) {
-  if (!producao?.length) return <div className="pc-vazio">Sem mapa de sistemas: o agente envia o mapa na primeira leitura.</div>;
+function VisaoDeploy({ producao: brutos, github }) {
+  const producao = (Array.isArray(brutos) ? brutos : []).filter(Boolean);
+  if (!producao.length) return <div className="pc-vazio">Sem mapa de sistemas: o agente envia o mapa na primeira leitura.</div>;
   return (
     <div className="pc-visao">
       {!github?.configurado && (
@@ -214,8 +217,9 @@ function VisaoDeploy({ producao, github }) {
   );
 }
 
-function VisaoSessoes({ itens }) {
-  if (!itens?.length) return <div className="pc-vazio">O agente ainda nao enviou as sessoes.</div>;
+function VisaoSessoes({ itens: brutos }) {
+  const itens = (Array.isArray(brutos) ? brutos : []).filter(Boolean);
+  if (!itens.length) return <div className="pc-vazio">O agente ainda nao enviou as sessoes.</div>;
   return (
     <div className="pc-visao">
       {BALDES.map(([balde, rotulo]) => {
@@ -241,8 +245,9 @@ function VisaoSessoes({ itens }) {
   );
 }
 
-function VisaoSugestoes({ itens }) {
-  if (!itens?.length) return <div className="pc-vazio">Nenhuma sugestao enviada.</div>;
+function VisaoSugestoes({ itens: brutos }) {
+  const itens = (Array.isArray(brutos) ? brutos : []).filter(Boolean);
+  if (!itens.length) return <div className="pc-vazio">Nenhuma sugestao enviada.</div>;
   const ordem = [...itens].sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
   return (
     <div className="pc-visao">

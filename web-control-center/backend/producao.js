@@ -13,6 +13,16 @@ const API = 'https://api.github.com';
 const CACHE_MS = 5 * 60 * 1000;
 const BLOBS_MAX = 4000;
 const CONCORRENCIA = 6;
+const PRAZO_GITHUB_MS = 15000;
+
+// O mapa vem do agente: so entra em URL o que tem forma de repositorio, branch e UUID.
+const REPO_OK = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const BRANCH_OK = /^[A-Za-z0-9_.\/-]+$/;
+const APP_OK = /^[A-Za-z0-9]+$/;
+const semPontos = (v) => !String(v).split('/').some((s) => s === '' || s === '.' || s === '..');
+export const repoValido = (v) => typeof v === 'string' && REPO_OK.test(v) && semPontos(v);
+export const branchValida = (v) => typeof v === 'string' && BRANCH_OK.test(v) && semPontos(v);
+export const appValido = (v) => typeof v === 'string' && APP_OK.test(v);
 
 const TEXTO = (n) => ({ t: 'str', n });
 const limpa = (t, n) => {
@@ -154,6 +164,7 @@ export function criarLeituraProducao({ token, coolify, armazem, fetchImpl = (...
 
   async function gh(caminho, accept = 'application/vnd.github+json') {
     const r = await fetchImpl(`${API}${caminho}`, {
+      signal: AbortSignal.timeout(PRAZO_GITHUB_MS),
       headers: { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'control-center' },
     });
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
@@ -198,7 +209,7 @@ export function criarLeituraProducao({ token, coolify, armazem, fetchImpl = (...
   }
 
   async function shaNoAr(apps = []) {
-    for (const uuid of apps) {
+    for (const uuid of apps.filter(appValido)) {
       try {
         const lista = await coolify.call(`/deployments/applications/${encodeURIComponent(uuid)}?skip=0&take=10`);
         // A API devolve lista ou { deployments: [...] } conforme a versao; commit "HEAD" e redeploy sem SHA.
@@ -218,7 +229,7 @@ export function criarLeituraProducao({ token, coolify, armazem, fetchImpl = (...
     const porSistema = new Map();
     await emParalelo(mapa, 3, async (s) => {
       let doGithub = null;
-      if (token && s.repo_github && s.branch_entrega) {
+      if (token && repoValido(s.repo_github) && branchValida(s.branch_entrega)) {
         try {
           doGithub = await lerSistemaGithub(s);
         } catch (error) {
@@ -260,7 +271,8 @@ export function criarLeituraProducao({ token, coolify, armazem, fetchImpl = (...
       const partes = armazem.lerPartes();
       const mapa = (partes.mapa?.dados?.sistemas || []).filter((s) => s && s.sistema);
       const chave = JSON.stringify(mapa);
-      if (cache.valor && cache.chave === chave && agora() - cache.em < CACHE_MS) return juntar(cache.valor, partes, mapa);
+      const mesmoMapa = cache.valor && cache.chave === chave;
+      if (mesmoMapa && agora() - cache.em < CACHE_MS) return juntar(cache.valor, partes, mapa);
       if (!cache.pendente) {
         cache.pendente = lerRemoto(mapa)
           .then((valor) => {
@@ -271,6 +283,11 @@ export function criarLeituraProducao({ token, coolify, armazem, fetchImpl = (...
             cache.pendente = null;
             throw error;
           });
+      }
+      // Cache vencido do mesmo mapa responde na hora; a leitura nova fica para a proxima chamada.
+      if (mesmoMapa) {
+        cache.pendente.catch(() => undefined);
+        return juntar(cache.valor, partes, mapa);
       }
       return juntar(await cache.pendente, partes, mapa);
     },
