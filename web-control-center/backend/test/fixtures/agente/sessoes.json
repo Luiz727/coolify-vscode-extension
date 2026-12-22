@@ -1,0 +1,13 @@
+{
+ "itens": [
+  {
+   "id": "local_00000000-0000-0000-0000-000000000001",
+   "title": "Sessão de exemplo",
+   "status_bucket": "WORKING",
+   "needs_action": "",
+   "recent_action": "Rodando os testes",
+   "updated_at": "2026-12-22T13:05:00Z",
+   "sistema": "Conect"
+  }
+ ]
+}

@@ -1022,3 +1022,143 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Aba Computador (agente local do PC) ------------------------------------ */
+
+.pc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pc-visao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pc-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pc-card,
+.pc-linha {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: #fff;
+}
+
+.pc-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: default;
+}
+
+.pc-card-head[role='button'] {
+  cursor: pointer;
+}
+
+.pc-titulo {
+  font-weight: 600;
+}
+
+.pc-meta {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.pc-tag {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  background: #f7f5ef;
+}
+
+.pc-tag.origem-worktree {
+  border-color: var(--warning);
+}
+
+.pc-tag.origem-main {
+  border-color: var(--accent);
+}
+
+.pc-mono {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.pc-muted {
+  color: var(--muted);
+}
+
+.pc-pos {
+  color: var(--accent-strong);
+}
+
+.pc-neg {
+  color: var(--danger);
+}
+
+.pc-aviso {
+  color: var(--warning);
+}
+
+.pc-progresso,
+.pc-resumo {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pc-caixas,
+.pc-commits {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.pc-caixas li.feita {
+  color: var(--muted);
+}
+
+.pc-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.pc-tabela th,
+.pc-tabela td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.pc-detalhes summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.pc-detalhes > .pc-linha {
+  margin-bottom: 8px;
+}
+
+.pc-vazio,
+.pc-nota {
+  color: var(--muted);
+  padding: 12px;
+}

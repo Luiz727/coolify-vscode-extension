@@ -1,0 +1,31 @@
+{
+ "parte": "sessoes",
+ "entrada": {
+  "itens": [
+   {
+    "id": "local_x1y2z3",
+    "title": "Cliente 12.345.678/0001-90 e 123.456.789-09",
+    "status_bucket": "BLOCKED",
+    "needs_action": "Responder fulano@exemplo.com em https://exemplo.com/a?token=segredo",
+    "recent_action": "chave ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "updated_at": "2026-12-22T13:05:00Z",
+    "sistema": "Conect",
+    "ponte": "session_abc",
+    "campo_extra": "some"
+   }
+  ]
+ },
+ "esperado": {
+  "itens": [
+   {
+    "id": "local_x1y2z3",
+    "title": "Cliente [documento] e [documento]",
+    "status_bucket": "BLOCKED",
+    "needs_action": "Responder [e-mail] em https://exemplo.com/a",
+    "recent_action": "chave [valor oculto]",
+    "updated_at": "2026-12-22T13:05:00Z",
+    "sistema": "Conect"
+   }
+  ]
+ }
+}

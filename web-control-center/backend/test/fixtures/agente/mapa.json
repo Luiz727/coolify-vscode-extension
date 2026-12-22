@@ -1,0 +1,13 @@
+{
+ "sistemas": [
+  {
+   "sistema": "exemplo",
+   "pasta": "repositorio-exemplo",
+   "repo_github": "dono/repositorio-exemplo",
+   "branch_entrega": "main",
+   "apps_coolify": [
+    "abcdefgh12345678"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "itens": [
+  {
+   "id": "nixcon-workspace-exemplo",
+   "slug": "exemplo",
+   "titulo": "Plano de exemplo",
+   "sistema": "Raiz",
+   "situacao": "execucao",
+   "estado": "em execução",
+   "feitas": 1,
+   "total": 3,
+   "itens": [
+    {
+     "f": true,
+     "t": "P1 — primeira parte"
+    },
+    {
+     "f": false,
+     "t": "P2 — segunda parte"
+    }
+   ],
+   "branch": "codex/exemplo",
+   "origem": "worktree",
+   "atualizadoEm": "2026-12-22T13:00:00Z"
+  }
+ ]
+}

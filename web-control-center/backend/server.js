@@ -48,6 +48,8 @@ import {
   recordVpsMetrics,
   saveServerVmLinks,
 } from './history.js';
+import { carregarTokenAgente, criarArmazem, criarRotasAgente, criarRotasTela } from './agente.js';
+import { criarLeituraProducao } from './producao.js';
 
 const PORT = Number(process.env.PORT || 8787);
 const COOLIFY_BASE_URL = (process.env.COOLIFY_BASE_URL || '').trim();
@@ -134,8 +136,24 @@ const vpsState = {
   lastError: '',
 };
 
+/**
+ * Agente do PC (contrato control.agente v1): rotas proprias, com token proprio
+ * (CONTROL_API_TOKEN_AGENTE) e corpo de ate 3 MB. Montadas antes do json global
+ * e do requireWebAuth: o token do agente nao abre o resto do /api, e a sessao web
+ * nao abre as rotas do agente.
+ */
+const tokenAgente = carregarTokenAgente();
+const armazemAgente = criarArmazem();
+const leituraProducao = criarLeituraProducao({
+  token: (process.env.CONTROL_GITHUB_TOKEN || '').trim(),
+  coolify,
+  armazem: armazemAgente,
+  logger: console,
+});
+
 const app = express();
 app.set('trust proxy', true);
+app.use('/api/agente/v1', criarRotasAgente({ armazem: armazemAgente, token: tokenAgente, logger: console }));
 app.use(express.json({ limit: '256kb' }));
 
 function clientKey(req) {
@@ -231,6 +249,16 @@ app.post('/auth/logout', (req, res) => {
 });
 
 app.use('/api', requireWebAuth);
+
+app.use(
+  '/api/pc',
+  criarRotasTela({
+    armazem: armazemAgente,
+    token: tokenAgente,
+    auditar: (entrada) => appendAuditEntry(entrada),
+    extras: () => leituraProducao.ler(),
+  })
+);
 
 app.get('/api/session', (req, res) => {
   res.json({ actor: req.actor });

@@ -1,0 +1,38 @@
+{
+ "repos": [
+  {
+   "sistema": "nixcon-workspace",
+   "principal": {
+    "branch": "main",
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "a_frente": 0,
+    "atras": 2,
+    "sujos": 1
+   },
+   "worktrees": [
+    {
+     "caminho_relativo": ".worktrees/exemplo/nixcon-workspace",
+     "branch": "codex/exemplo",
+     "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "a_frente": 3,
+     "atras": 0,
+     "sujos": 2,
+     "ultimo_commit_em": "2026-12-22T12:30:00Z",
+     "ultimo_assunto": "docs: exemplo",
+     "trava": {
+      "sessao": "local_00000000",
+      "agente": "claude"
+     }
+    }
+   ],
+   "branches_sem_worktree": [
+    {
+     "nome": "codex/antiga",
+     "a_frente": 1,
+     "atras": 40,
+     "ultimo_commit_em": "2026-11-01T10:00:00Z"
+    }
+   ]
+  }
+ ]
+}

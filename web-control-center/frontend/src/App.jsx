@@ -8,6 +8,7 @@ import {
   summarize,
 } from './status.js';
 import VpsPanel from './VpsPanel.jsx';
+import ComputadorPanel from './ComputadorPanel.jsx';
 
 const POLL_INTERVAL_MS = 15000;
 const POLL_BACKOFF_MAX_MS = 120000;
@@ -24,6 +25,7 @@ const STORAGE_KEYS = {
 };
 
 const DESTRUCTIVE_ACTIONS = new Set(['stop', 'restart', 'deploy']);
+const FIXED_TABS = new Set(['all', 'infra', 'pc']);
 
 function prettyType(type) {
   if (type === 'application') return 'Aplicacao';
@@ -278,6 +280,7 @@ export default function App() {
   const [tabs, setTabs] = useState([
     { id: 'all', label: 'Visao Geral' },
     { id: 'infra', label: 'Infraestrutura' },
+    { id: 'pc', label: 'Computador' },
   ]);
   const [activeTab, setActiveTab] = useState('all');
   const [events, setEvents] = useState([]);
@@ -478,8 +481,8 @@ export default function App() {
   }
 
   function closeTab(tabId) {
-    // "all" and "infra" are permanent tabs, not workspaces.
-    if (tabId === 'all' || tabId === 'infra') return;
+    // "all", "infra" and "pc" are permanent tabs, not workspaces.
+    if (FIXED_TABS.has(tabId)) return;
     const next = tabs.filter((tab) => tab.id !== tabId);
     setTabs(next);
     if (activeTab === tabId) {
@@ -490,7 +493,7 @@ export default function App() {
 
   function selectTab(tabId) {
     setActiveTab(tabId);
-    if (tabId === 'all' || tabId === 'infra') {
+    if (FIXED_TABS.has(tabId)) {
       setSelectedProject('all');
       return;
     }
@@ -954,7 +957,7 @@ export default function App() {
             onClick={() => selectTab(tab.id)}
           >
             <span>{tab.label}</span>
-            {tab.id !== 'all' && tab.id !== 'infra' && (
+            {!FIXED_TABS.has(tab.id) && (
               <span
                 className="tab-close"
                 onClick={(event) => {
@@ -969,7 +972,14 @@ export default function App() {
         ))}
       </div>
 
-      {activeTab === 'infra' ? (
+      {activeTab === 'pc' ? (
+        <main className="content-grid infra">
+          <section className="panel center-panel wide">
+            <div className="panel-title">Computador (agente local)</div>
+            <ComputadorPanel apiFetch={apiFetch} pushEvent={pushEvent} />
+          </section>
+        </main>
+      ) : activeTab === 'infra' ? (
         <main className="content-grid infra">
           <section className="panel center-panel wide">
             <div className="panel-title">Infraestrutura (VPS)</div>

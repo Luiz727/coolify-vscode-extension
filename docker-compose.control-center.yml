@@ -15,6 +15,11 @@ services:
       HISTORY_DATABASE_URL: ${HISTORY_DATABASE_URL:-}
       # Monitoramento de VPS opcional: sem token a secao de infraestrutura nao aparece.
       HOSTINGER_API_TOKEN: ${HOSTINGER_API_TOKEN:-}
+      # Agente do PC (contrato control.agente v1): sem este token (>= 32 caracteres) as rotas
+      # do agente respondem 503 e a aba Computador mostra "agente nao configurado".
+      CONTROL_API_TOKEN_AGENTE: ${CONTROL_API_TOKEN_AGENTE:-}
+      # Opcional: token so-leitura do GitHub (Contents e Metadata) para a main e os planos publicados.
+      CONTROL_GITHUB_TOKEN: ${CONTROL_GITHUB_TOKEN:-}
       ALERT_CPU_PCT: ${ALERT_CPU_PCT:-85}
       ALERT_RAM_PCT: ${ALERT_RAM_PCT:-90}
       ALERT_DISK_PCT: ${ALERT_DISK_PCT:-85}

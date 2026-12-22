@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-COPY server.js auth.js audit.js coolify.js status.js hostinger.js history.js ./
+COPY server.js auth.js audit.js coolify.js status.js hostinger.js history.js agente.js producao.js ./
 COPY scripts ./scripts
 
 # The audit trail is mounted here; the unprivileged user must own it.
